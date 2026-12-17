@@ -7,5 +7,5 @@ compatibility_date = "2026-12-01"
 X402_SANDBOX = "false"
 X402_NETWORK = "base"
 FACILITATOR_URL = "https://facilitator.payai.network"
-PUBLIC_BASE_URL = "https://x402-guard.carisdevil.workers.dev"
+PUBLIC_BASE_URL = "https://x402-guard-api.carisdevil.workers.dev"
 # PAY_TO_ADDRESS = "0xYourBaseWalletAddress"  # set as a var/secret in dashboard; Base wallet that receives USDC

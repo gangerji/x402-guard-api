@@ -11,7 +11,7 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://x402-guard.carisdevil.workers.dev/mcp"
+      "url": "https://x402-guard-api.carisdevil.workers.dev/mcp"
     }
   ]
 }

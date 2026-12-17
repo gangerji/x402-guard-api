@@ -2,11 +2,11 @@
 
 > **Verify before you pay.** AI agents are about to pay unknown x402 endpoints with real USDC. For $0.01–$0.02 per call (x402, Base), x402Guard probes the endpoint first — unpaid, without forwarding any payment headers — and returns a deterministic `SAFE` / `WARN` / `FAIL` verdict: Is the network canonical `base` (not `base-mainnet`)? Is the asset really Base USDC? Is `payTo` a valid wallet? Is the price within your cap? Is `resource` an absolute https URL? Is it Bazaar-ready? It also audits MCP servers (initialize + tools/list + discovery, 0–100 score) and preflights up to 10 paid endpoints in one call with a total estimated cost.
 
-- **Live API:** https://x402-guard.carisdevil.workers.dev <!-- TODO: confirm this URL after deployment; update if the workers.dev subdomain differs -->
-- **Catalog (free):** https://x402-guard.carisdevil.workers.dev/v1/catalog
-- **x402 discovery:** https://x402-guard.carisdevil.workers.dev/.well-known/x402
-- **Agent card:** https://x402-guard.carisdevil.workers.dev/.well-known/agent-card.json
-- **OpenAPI:** https://x402-guard.carisdevil.workers.dev/openapi.json
+- **Live API:** https://x402-guard-api.carisdevil.workers.dev
+- **Catalog (free):** https://x402-guard-api.carisdevil.workers.dev/v1/catalog
+- **x402 discovery:** https://x402-guard-api.carisdevil.workers.dev/.well-known/x402
+- **Agent card:** https://x402-guard-api.carisdevil.workers.dev/.well-known/agent-card.json
+- **OpenAPI:** https://x402-guard-api.carisdevil.workers.dev/openapi.json
 
 ## MCP connection
 
@@ -14,7 +14,7 @@
 {
   "mcpServers": {
     "x402-guard": {
-      "url": "https://x402-guard.carisdevil.workers.dev/mcp",
+      "url": "https://x402-guard-api.carisdevil.workers.dev/mcp",
       "transport": "streamable-http"
     }
   }
@@ -39,7 +39,7 @@ Unpaid calls return HTTP 402 with x402 `accepts` metadata (canonical network `ba
 Verify an endpoint before paying it:
 
 ```bash
-curl -X POST https://x402-guard.carisdevil.workers.dev/v1/verify-x402 \
+curl -X POST https://x402-guard-api.carisdevil.workers.dev/v1/verify-x402 \
   -H 'Content-Type: application/json' \
   -d '{"url":"https://api.example.com/v1/tool","method":"POST","sample_body":{},"max_expected_usdc":0.05}'
 # -> {"verdict":"SAFE","bazaar_ready":true,"http_status":402,
@@ -50,7 +50,7 @@ curl -X POST https://x402-guard.carisdevil.workers.dev/v1/verify-x402 \
 Audit an MCP server:
 
 ```bash
-curl -X POST https://x402-guard.carisdevil.workers.dev/v1/verify-mcp \
+curl -X POST https://x402-guard-api.carisdevil.workers.dev/v1/verify-mcp \
   -H 'Content-Type: application/json' \
   -d '{"mcp_url":"https://api.example.com/mcp"}'
 # -> {"score":90,"grade":"A","tools":{"count":2,...},"actionable_fixes":[...]}
@@ -59,7 +59,7 @@ curl -X POST https://x402-guard.carisdevil.workers.dev/v1/verify-mcp \
 Preflight a batch (1–10 endpoints):
 
 ```bash
-curl -X POST https://x402-guard.carisdevil.workers.dev/v1/preflight-batch \
+curl -X POST https://x402-guard-api.carisdevil.workers.dev/v1/preflight-batch \
   -H 'Content-Type: application/json' \
   -d '{"max_price_usdc":0.05,"endpoints":[{"url":"https://api.example.com/v1/tool"}]}'
 # -> {"summary":{"total":1,"safe":1,"warn":0,"fail":0,"total_estimated_usdc":0.01},"results":[...]}
@@ -86,7 +86,6 @@ Cloudflare Worker 단일 파일(`worker.js`, 의존성 없음). x402 엔드포�
 ## 배포
 Cloudflare 대시보드 → Workers & Pages → Create Worker → Edit code에 `worker.js` 붙여넣기 → Deploy.
 환경변수: `PAY_TO_ADDRESS`(Base 지갑, 필수), `FACILITATOR_URL`(기본 `https://facilitator.payai.network`), `X402_NETWORK=base`, `PUBLIC_BASE_URL`, `X402_SANDBOX=true`(로컬 테스트 시에만; 기본 false = 실결제, fail-closed).
-배포 후 실제 workers.dev URL이 위 가정(`x402-guard.carisdevil.workers.dev`)과 같은지 확인하고, 다르면 README·server.json·PUBLIC_BASE_URL을 맞출 것.
 
 ## 로컬 테스트
 `node test_local.mjs` — fetch 전체를 목으로 대체한 결정론적 테스트(외부 네트워크 없음). 실패 시 exit 1.
