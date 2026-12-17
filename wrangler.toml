@@ -1,5 +1,5 @@
 # Example only — set real values in Cloudflare dashboard / wrangler secret. Never commit secrets.
-name = "x402-guard"
+name = "x402-guard-api"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 
