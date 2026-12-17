@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.gangerji/x402-guard-api",
   "title": "x402Guard Agent API",
-  "description": "Verify x402 endpoints and audit MCP servers before paying, via x402.",
-  "version": "1.0.0",
+  "description": "Verify x402 endpoints, audit MCP servers, and scan MCP tools for tool poisoning before paying, via x402.",
+  "version": "1.1.0",
   "repository": {
     "url": "https://github.com/gangerji/x402-guard-api",
     "source": "github"
