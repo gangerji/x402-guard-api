@@ -105,3 +105,4 @@ Cloudflare 대시보드 → Workers & Pages → Create Worker → Edit code에 `
 
 ## 로컬 테스트
 `node test_local.mjs` — fetch 전체를 목으로 대체한 결정론적 테스트(외부 네트워크 없음). 실패 시 exit 1.
+
