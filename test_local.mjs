@@ -146,7 +146,7 @@ r = await call("POST", "/v1/verify-x402", { url: "https://good.example.com/v1/to
   { PUBLIC_BASE_URL: "https://guard.test" });
 check("fail-closed without PAY_TO_ADDRESS (500, not free)", r.status === 500);
 
-// ---------- SSRF / validation before payment (no payment header -> 400, not 402) ----------
+// ---------- unpaid invalid -> 402; paid SSRF/invalid -> 400 before settle ----------
 for (const [name, body] of [
   ["http target", { url: "http://good.example.com/v1/tool" }],
   ["loopback IP", { url: "https://127.0.0.1/admin" }],
@@ -160,13 +160,15 @@ for (const [name, body] of [
   ["negative cap", { url: "https://good.example.com/v1/tool", max_expected_usdc: -1 }],
 ]) {
   r = await call("POST", "/v1/verify-x402", body);
-  check(`validation before payment: ${name} -> 400`, r.status === 400, `got ${r.status}`);
+  check(`unpaid invalid -> 402 challenge: ${name}`, r.status === 402, `got ${r.status}`);
+  r = await call("POST", "/v1/verify-x402", body, paid);
+  check(`paid validation before settle: ${name} -> 400`, r.status === 400, `got ${r.status}`);
 }
 r = await call("POST", "/v1/preflight-batch",
-  { endpoints: Array.from({ length: 11 }, () => ({ url: "https://good.example.com/v1/tool" })) });
-check("preflight >10 endpoints -> 400 before payment", r.status === 400);
-r = await call("POST", "/v1/verify-mcp", { mcp_url: "https://10.0.0.5/mcp" });
-check("verify-mcp SSRF -> 400 before payment", r.status === 400);
+  { endpoints: Array.from({ length: 11 }, () => ({ url: "https://good.example.com/v1/tool" })) }, paid);
+check("preflight >10 endpoints -> 400 before settle", r.status === 400);
+r = await call("POST", "/v1/verify-mcp", { mcp_url: "https://10.0.0.5/mcp" }, paid);
+check("verify-mcp SSRF -> 400 before settle", r.status === 400);
 
 // ---------- verify-x402 verdicts ----------
 r = await call("POST", "/v1/verify-x402",
@@ -245,7 +247,10 @@ r = await call("POST", "/mcp", { jsonrpc: "2.0", id: 3, method: "tools/call",
 check("mcp paid tool unpaid -> 402", r.status === 402);
 r = await call("POST", "/mcp", { jsonrpc: "2.0", id: 4, method: "tools/call",
   params: { name: "verify_x402_endpoint", arguments: { url: "https://127.0.0.1/admin" } } });
-check("mcp paid tool SSRF -> 400 before payment", r.status === 400);
+check("mcp unpaid SSRF input -> 402 challenge", r.status === 402);
+r = await call("POST", "/mcp", { jsonrpc: "2.0", id: 4, method: "tools/call",
+  params: { name: "verify_x402_endpoint", arguments: { url: "https://127.0.0.1/admin" } } }, paid);
+check("mcp paid tool SSRF -> 400 before settle", r.status === 400);
 r = await call("POST", "/mcp", { jsonrpc: "2.0", id: 5, method: "tools/call",
   params: { name: "verify_x402_endpoint", arguments: { url: "https://good.example.com/v1/tool" } } }, paid);
 check("mcp paid tool sandbox -> SAFE", r.status === 200 &&
